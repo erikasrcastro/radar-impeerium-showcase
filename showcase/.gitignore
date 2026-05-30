@@ -1,0 +1,43 @@
+# Showcase repository - protected public version
+# This repository contains only public documentation and case study
+# NO source code, NO database, NO sensitive data
+
+# Sensitive files (should never be in this repo)
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+*.json
+*.env
+*.key
+*.pem
+*.p12
+
+# Source code (should never be in this repo)
+app/
+*.py
+requirements.txt
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Screenshots (placeholder only)
+screenshots/*
+!screenshots/.gitkeep

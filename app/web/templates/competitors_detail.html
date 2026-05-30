@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Resultados - {{ company.company_name }}</h1>
+
+<section class="panel">
+
+    <h2>Informações</h2>
+
+    <div class="form-grid">
+
+        <div>
+            <label>Empresa</label>
+            <strong>{{ company.company_name }}</strong>
+        </div>
+
+        <div>
+            <label>Ativo</label>
+            <strong>{% if company.active %}Sim{% else %}Não{% endif %}</strong>
+        </div>
+
+        <div>
+            <label>Criado em</label>
+            <strong>{{ company.created_at }}</strong>
+        </div>
+
+    </div>
+
+    <a href="/competitors">Voltar</a>
+
+</section>
+
+<section class="panel">
+
+    <h2>Eventos Encontrados</h2>
+
+    <form method="post" action="/competitors/{{ company.id }}/mark-all-seen">
+        <button type="submit">Marcar todos como vistos</button>
+    </form>
+
+    {% if events %}
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Marca</th>
+                <th>Processo</th>
+                <th>Classe</th>
+                <th>Status</th>
+                <th>Data de Depósito</th>
+                <th>Visto</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for event in events %}
+            <tr>
+
+                <td>{{ event.event_date }}</td>
+                <td><strong>{{ event.brand_name }}</strong></td>
+                <td>{{ event.process_number }}</td>
+                <td>{{ event.nice_class }}</td>
+                <td>{{ event.status_text }}</td>
+                <td>{{ event.deposit_date }}</td>
+
+                <td>
+                    {% if event.seen %}
+                        Sim
+                    {% else %}
+                        Não
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if not event.seen %}
+                    <form
+                        method="post"
+                        action="/competitors/{{ company.id }}/mark-seen/{{ event.id }}"
+                        style="display:inline"
+                    >
+                        <button type="submit">Marcar visto</button>
+                    </form>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+        <p>Nenhum evento encontrado para este concorrente.</p>
+    {% endif %}
+
+</section>
+
+{% endblock %}

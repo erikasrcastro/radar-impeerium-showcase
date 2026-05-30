@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Monitoramento de Marcas</h1>
+
+<section class="panel">
+
+    <h2>Nova marca</h2>
+
+    <form method="post" action="/brand-monitor/create" class="form-grid">
+
+        <label>
+            Marca
+            <input type="text" name="brand_name" required>
+        </label>
+
+        <label>
+            Classe Nice
+            <input type="text" name="nice_class">
+        </label>
+
+        <label>
+            Threshold de Similaridade
+            <input type="number" name="similarity_threshold" value="85" min="0" max="100">
+        </label>
+
+        <label class="checkbox">
+            <input
+                type="checkbox"
+                name="active"
+                value="1"
+                checked
+            >
+            Marca ativa
+        </label>
+
+        <button type="submit">
+            Salvar marca
+        </button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Lista</h2>
+
+    {% if watched %}
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Marca</th>
+                <th>Classe</th>
+                <th>Threshold</th>
+                <th>Última Análise</th>
+                <th>Ativo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in watched %}
+            <tr>
+
+                <td>{{ item.brand_name }}</td>
+                <td>{{ item.nice_class or '-' }}</td>
+                <td>{{ item.similarity_threshold }}</td>
+                <td>{{ item.last_scan_at or '-' }}</td>
+
+                <td>
+                    {% if item.active %}
+                        Sim
+                    {% else %}
+                        Não
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="/brand-monitor/edit/{{ item.id }}">Editar</a>
+                    {% if item.active %}
+                    <form
+                        method="post"
+                        action="/brand-monitor/deactivate/{{ item.id }}"
+                        style="display:inline"
+                    >
+                        <button type="submit">Desativar</button>
+                    </form>
+                    {% else %}
+                    <form
+                        method="post"
+                        action="/brand-monitor/activate/{{ item.id }}"
+                        style="display:inline"
+                    >
+                        <button type="submit">Ativar</button>
+                    </form>
+                    {% endif %}
+                    <form
+                        method="post"
+                        action="/brand-monitor/delete/{{ item.id }}"
+                        style="display:inline"
+                        onsubmit="return confirm('Tem certeza que deseja remover esta marca?')"
+                    >
+                        <button type="submit">Remover</button>
+                    </form>
+                </td>
+
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+        <p>Nenhuma marca monitorada.</p>
+    {% endif %}
+
+</section>
+
+{% endblock %}

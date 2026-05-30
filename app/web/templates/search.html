@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.risk-box {
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.risk-low {
+    border-color: #22c55e;
+    background-color: #f0fdf4;
+}
+
+.risk-moderate {
+    border-color: #eab308;
+    background-color: #fefce8;
+}
+
+.risk-high {
+    border-color: #f97316;
+    background-color: #fff7ed;
+}
+
+.risk-critical {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+}
+
+.risk-summary,
+.risk-reasons,
+.risk-recommendation {
+    margin-top: 1rem;
+}
+
+.risk-summary label,
+.risk-reasons label,
+.risk-recommendation label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.risk-summary p,
+.risk-recommendation p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.risk-reasons ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.risk-reasons li {
+    margin-bottom: 0.25rem;
+}
+
+.opinion-box {
+    border: 2px solid #6366f1;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    background-color: #eef2ff;
+}
+
+.opinion-section {
+    margin-top: 1rem;
+}
+
+.opinion-section label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #4338ca;
+}
+
+.opinion-section p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.opinion-section ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.opinion-section li {
+    margin-bottom: 0.25rem;
+}
+</style>
+<h1>Consulta de anterioridade</h1>
+
+<section class="panel">
+    <form method="post" action="/search" class="form-grid">
+
+        <label>
+            Nome da marca
+            <input type="text" name="query_text" value="{{ query_text }}" required>
+        </label>
+
+        <label>
+            Classes Nice
+            <input type="text" name="classes" value="{{ classes }}" placeholder="29,30,35">
+        </label>
+
+        <label>
+            Tipo de busca
+            <select name="search_mode">
+                <option value="exact" {% if search_mode == "exact" %}selected{% endif %}>Exatamente</option>
+                <option value="all_words" {% if search_mode == "all_words" %}selected{% endif %}>Contendo todas as palavras</option>
+                <option value="partial_word" {% if search_mode == "partial_word" %}selected{% endif %}>Parte da palavra</option>
+                <option value="word_start" {% if search_mode == "word_start" %}selected{% endif %}>Início da palavra</option>
+                <option value="similarity" {% if search_mode == "similarity" %}selected{% endif %}>Similaridade</option>
+                <option value="phonetic" {% if search_mode == "phonetic" %}selected{% endif %}>Fonética PT-BR</option>
+            </select>
+        </label>
+
+        <label>
+            Threshold
+            <input type="number" name="threshold" value="{{ threshold }}">
+        </label>
+
+        <label>
+            Limite
+            <input type="number" name="limit" value="{{ limit }}">
+        </label>
+
+        <label class="checkbox">
+            <input
+                type="checkbox"
+                name="only_active"
+                value="1"
+                {% if only_active %}checked{% endif %}
+            >
+            Somente ativos
+        </label>
+
+        <button type="submit">
+            Consultar
+        </button>
+
+    </form>
+</section>
+
+{% if results %}
+<section class="panel">
+    <h2>Ações</h2>
+    <form method="post" action="/generate-pdf">
+        <input type="hidden" name="query_text" value="{{ query_text }}">
+        <input type="hidden" name="search_mode" value="{{ search_mode }}">
+        <input type="hidden" name="classes" value="{{ classes }}">
+        <input type="hidden" name="only_active" value="{{ '1' if only_active else '' }}">
+        <input type="hidden" name="threshold" value="{{ threshold }}">
+        <input type="hidden" name="limit" value="{{ limit }}">
+        <button type="submit">GERAR PDF</button>
+    </form>
+</section>
+{% endif %}
+
+{% if risk_analysis %}
+<section class="panel risk-box risk-{{ risk_analysis.risk_level.lower() }}">
+
+    <h2>Análise de Risco de Registro</h2>
+
+    <div class="form-grid">
+
+        <div>
+            <label>Marca consultada</label>
+            <strong>{{ risk_analysis.query_text }}</strong>
+        </div>
+
+        <div>
+            <label>Risco geral</label>
+            <strong>{{ "RISCO MUITO ELEVADO" if risk_analysis.risk_level == "CRÍTICO" else risk_analysis.risk_level }}</strong>
+        </div>
+
+        <div>
+            <label>Score</label>
+            <strong>{{ risk_analysis.score }}/100</strong>
+        </div>
+
+    </div>
+
+    <div class="risk-summary">
+        <label>Resumo</label>
+        <p>{{ risk_analysis.summary }}</p>
+    </div>
+
+    {% if risk_analysis.reasons %}
+    <div class="risk-reasons">
+        <label>Principais motivos</label>
+        <ul>
+            {% for reason in risk_analysis.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="risk-recommendation">
+        <label>Recomendação</label>
+        <p>{{ risk_analysis.recommendation }}</p>
+    </div>
+
+</section>
+{% endif %}
+
+{% if opinion %}
+<section class="panel opinion-box">
+
+    <h2>Parecer Preliminar</h2>
+
+    <div class="form-grid">
+
+        <div>
+            <label>Marca analisada</label>
+            <strong>{{ opinion.query_text }}</strong>
+        </div>
+
+        <div>
+            <label>Risco</label>
+            <strong>{{ "RISCO MUITO ELEVADO" if risk_analysis.risk_level == "CRÍTICO" else risk_analysis.risk_level if risk_analysis else '' }}</strong>
+        </div>
+
+        <div>
+            <label>Total de conflitos</label>
+            <strong>{{ opinion.conflict_count }}</strong>
+        </div>
+
+    </div>
+
+    <div class="opinion-section">
+        <label>Resumo</label>
+        <p>{{ opinion.summary }}</p>
+    </div>
+
+    <div class="opinion-section">
+        <label>Risco jurídico</label>
+        <p>{{ opinion.legal_risk }}</p>
+    </div>
+
+    <div class="opinion-section">
+        <label>Principais conflitos</label>
+        <ul>
+            {% for conflict in opinion.main_conflicts %}
+            <li>{{ conflict }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="opinion-section">
+        <label>Pontos favoráveis</label>
+        <ul>
+            {% for strength in opinion.strengths %}
+            <li>{{ strength }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="opinion-section">
+        <label>Pontos desfavoráveis</label>
+        <ul>
+            {% for weakness in opinion.weaknesses %}
+            <li>{{ weakness }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="opinion-section">
+        <label>Conclusão</label>
+        <p>{{ opinion.conclusion }}</p>
+    </div>
+
+    <div class="opinion-section">
+        <label>Recomendação</label>
+        <p>{{ opinion.recommendation }}</p>
+    </div>
+
+</section>
+{% endif %}
+
+{% if results %}
+<section class="panel">
+
+    <h2>Resultados</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Processo</th>
+                <th>Marca</th>
+                <th>Classe</th>
+                <th>Titular</th>
+                <th>Status</th>
+                <th>Tipo</th>
+                <th>Score</th>
+                <th>Risco</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in results %}
+            <tr>
+                <td>{{ item.process_number or '' }}</td>
+                <td><strong>{{ item.brand_name or '' }}</strong></td>
+                <td>{{ item.nice_class or '' }}</td>
+                <td>{{ item.owner_name or '' }}</td>
+                <td>{{ item.status_text or '' }}</td>
+                <td>{{ item.match_type or '' }}</td>
+                <td>{{ item.score or 0 }}</td>
+                <td>{{ item.risk_level or '' }}</td>
+                <td>
+                    <a href="/process/{{ item.process_number }}">Ver histórico</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</section>
+{% elif query_text %}
+<section class="panel" style="text-align: center; padding: 3rem 2rem;">
+
+    <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+
+    <h2 style="margin-bottom: 1rem;">Nenhum resultado encontrado</h2>
+
+    {% if search_mode == "exact" %}
+    <p style="color: #4b5563; margin-bottom: 1rem;">
+        Nenhuma marca idêntica foi localizada na base consultada.
+    </p>
+    <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 2rem;">
+        Isso representa um cenário preliminar favorável, mas não garante deferimento pelo INPI. 
+        Recomenda-se análise complementar por similaridade, fonética e classes relacionadas.
+    </p>
+    {% else %}
+    <p style="color: #4b5563; margin-bottom: 1rem;">
+        Não foram encontrados registros compatíveis com os critérios informados.
+    </p>
+    <div style="text-align: left; max-width: 400px; margin: 0 auto 2rem; color: #6b7280; font-size: 0.9rem;">
+        <p><strong>Sugestões:</strong></p>
+        <ul style="margin-left: 1.5rem;">
+            <li>Tente remover filtros de classe</li>
+            <li>Reduza o threshold de similaridade</li>
+            <li>Utilize busca fonética</li>
+            <li>Utilize busca por similaridade</li>
+        </ul>
+    </div>
+    {% endif %}
+
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Colidências Detectadas</h1>
+
+<section class="panel">
+
+    <h2>Filtros</h2>
+
+    <form method="get" action="/collisions" class="form-grid">
+
+        <label class="checkbox">
+            <input
+                type="checkbox"
+                name="unseen_only"
+                value="1"
+                {% if unseen_only %}checked{% endif %}
+            >
+            Somente não lidos
+        </label>
+
+        <label>
+            Score mínimo
+            <input type="number" name="min_score" value="{{ min_score or '' }}" min="0" max="100">
+        </label>
+
+        <label>
+            Classe Nice
+            <input type="text" name="nice_class" value="{{ nice_class or '' }}">
+        </label>
+
+        <button type="submit">
+            Filtrar
+        </button>
+
+        <a href="/collisions">Limpar filtros</a>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Lista</h2>
+
+    {% if collisions %}
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Marca Monitorada</th>
+                <th>Marca Encontrada</th>
+                <th>Processo</th>
+                <th>Classe</th>
+                <th>Titular</th>
+                <th>Score</th>
+                <th>Nível</th>
+                <th>Visto</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in collisions %}
+            <tr>
+
+                <td>{{ item.event_date }}</td>
+                <td>{{ item.watched_brand_name }}</td>
+                <td>{{ item.candidate_brand_name }}</td>
+                <td>{{ item.candidate_process_number }}</td>
+                <td>{{ item.candidate_nice_class or '-' }}</td>
+                <td>{{ item.candidate_owner_name or '-' }}</td>
+                <td>{{ item.collision_score|round(1) }}</td>
+                <td>{{ item.collision_level }}</td>
+
+                <td>
+                    {% if item.seen %}
+                        Sim
+                    {% else %}
+                        Não
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if not item.seen %}
+                    <form
+                        method="post"
+                        action="/collisions/mark-seen/{{ item.id }}"
+                        style="display:inline"
+                    >
+                        <button type="submit">Marcar visto</button>
+                    </form>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <form method="post" action="/collisions/mark-all-seen">
+        <button type="submit">Marcar todos como vistos</button>
+    </form>
+
+    {% else %}
+        <p>Nenhuma colidência detectada.</p>
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Configurações</h1>
+
+<section class="panel">
+    <h2>Banco local</h2>
+    <p>{{ db_path }}</p>
+</section>
+
+<section class="panel">
+    <h2>Arquivos INPI</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Arquivo</th>
+                <th>Existe?</th>
+                <th>Tamanho MB</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for file in raw_files %}
+            <tr>
+                <td>{{ file.name }}</td>
+                <td>{{ "Sim" if file.exists else "Não" }}</td>
+                <td>{{ file.size_mb }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="panel">
+    <h2>Ações</h2>
+
+    <form method="post" action="/settings/create-demo-dispatches">
+        <button type="submit">Criar despachos demo</button>
+    </form>
+
+    <br>
+
+    <form method="post" action="/settings/download">
+        <button type="submit">Baixar arquivos INPI</button>
+    </form>
+
+    <br>
+
+    <form method="post" action="/settings/import">
+        <button type="submit">Importar marcas reais</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Supabase</h2>
+    <p>Status: {{ "Ativado" if supabase_enabled else "Desativado" }}</p>
+</section>
+
+{% endblock %}

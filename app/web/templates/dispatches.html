@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Despachos</h1>
+
+<section class="panel">
+    <form method="post" action="/dispatches/mark-all-seen">
+        <button type="submit">Marcar todos como vistos</button>
+    </form>
+</section>
+
+<section class="panel">
+    {% if dispatches %}
+    <table>
+        <thead>
+            <tr>
+                <th>Detectado em</th>
+                <th>Data despacho</th>
+                <th>RPI</th>
+                <th>Processo</th>
+                <th>Marca</th>
+                <th>Código</th>
+                <th>Texto</th>
+                <th>Visto</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in dispatches %}
+            <tr>
+                <td>{{ item.detected_at }}</td>
+                <td>{{ item.dispatch_date }}</td>
+                <td>{{ item.rpi_number }}</td>
+                <td>{{ item.process_number }}</td>
+                <td>{{ item.brand_name }}</td>
+                <td>{{ item.dispatch_code }}</td>
+                <td>{{ item.dispatch_text }}</td>
+                <td>{{ "Sim" if item.seen else "Não" }}</td>
+                <td>
+                    {% if not item.seen %}
+                    <form method="post" action="/dispatches/mark-seen/{{ item.id }}">
+                        <button type="submit">Visto</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>Nenhum despacho detectado ainda.</p>
+    {% endif %}
+</section>
+{% endblock %}

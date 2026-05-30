@@ -1,0 +1,164 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f1ec;
+    color: #1d1b18;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+    background: #17120d;
+    color: #f8efe2;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.brand strong {
+    font-size: 22px;
+    letter-spacing: 0.5px;
+}
+
+.brand span {
+    color: #c99b45;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+nav {
+    display: flex;
+    gap: 14px;
+}
+
+nav a {
+    color: #f8efe2;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #c99b45;
+}
+
+main {
+    padding: 28px;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.card,
+.panel {
+    background: #ffffff;
+    border: 1px solid #e2d8ca;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 8px 18px rgba(23, 18, 13, 0.06);
+}
+
+.card span {
+    display: block;
+    color: #6d6258;
+    margin-bottom: 8px;
+}
+
+.card strong {
+    font-size: 34px;
+    color: #7a4d16;
+}
+
+.panel {
+    margin-bottom: 22px;
+}
+
+.button,
+button {
+    background: #7a4d16;
+    color: #fff;
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.button.secondary {
+    background: #2c2722;
+}
+
+button:hover,
+.button:hover {
+    opacity: 0.9;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    font-weight: bold;
+    gap: 6px;
+}
+
+label.checkbox {
+    flex-direction: row;
+    align-items: center;
+    font-weight: normal;
+}
+
+input,
+select,
+textarea {
+    border: 1px solid #cfc2b3;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th,
+td {
+    border-bottom: 1px solid #eadfD1;
+    text-align: left;
+    padding: 10px;
+    vertical-align: top;
+}
+
+th {
+    color: #4b3a29;
+    background: #f8efe2;
+}
+
+.risk {
+    font-weight: bold;
+    color: #7a1e16;
+}

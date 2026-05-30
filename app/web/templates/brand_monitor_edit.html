@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Editar Marca</h1>
+
+<section class="panel">
+
+    <h2>Editar</h2>
+
+    <form method="post" action="/brand-monitor/update/{{ watched.id }}" class="form-grid">
+
+        <label>
+            Marca
+            <input type="text" name="brand_name" value="{{ watched.brand_name }}" required>
+        </label>
+
+        <label>
+            Classe Nice
+            <input type="text" name="nice_class" value="{{ watched.nice_class }}">
+        </label>
+
+        <label>
+            Threshold de Similaridade
+            <input type="number" name="similarity_threshold" value="{{ watched.similarity_threshold }}" min="0" max="100">
+        </label>
+
+        <label class="checkbox">
+            <input
+                type="checkbox"
+                name="active"
+                value="1"
+                {% if watched.active %}checked{% endif %}
+            >
+            Marca ativa
+        </label>
+
+        <button type="submit">
+            Salvar alterações
+        </button>
+
+    </form>
+
+    <a href="/brand-monitor">Cancelar</a>
+
+</section>
+
+{% endblock %}
