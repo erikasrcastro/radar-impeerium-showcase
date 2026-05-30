@@ -32,6 +32,9 @@ logs/
 # Environment
 .env
 .env.*
+*.key
+*.pem
+*.p12
 !.env.example
 
 # IDE
@@ -49,6 +52,11 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+
+# Proprietary source code (protected)
+app/
+scripts/
+sql/
 
 # Screenshots (placeholder only)
 screenshots/*
